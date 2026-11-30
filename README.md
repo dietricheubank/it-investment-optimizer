@@ -1,41 +1,57 @@
 # IT Investment Optimizer
 
-Exact budget-constrained project selection with dependencies using exhaustive search for small candidate sets.
+[![Python tests](https://github.com/dietricheubank/it-investment-optimizer/actions/workflows/test.yml/badge.svg)](https://github.com/dietricheubank/it-investment-optimizer/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**[Try the live demo](https://dietricheubank.github.io/demos/investment-optimizer/)** · All example data is fictional.
+Pick the set of IT projects that delivers the most value within a fixed budget, respecting which projects depend on which.
 
-## Run
+**The decision it supports:** when there's more worth doing than money to do it, which combination do you fund? Ranking projects one by one gets this wrong whenever a high scorer depends on something you cut, or two mid-sized projects beat one big one. This tool checks every valid combination and shows the best one, so the conversation can move to the risks the numbers don't capture.
 
-Requires Python 3.11+ and no third-party dependencies.
+[![Interactive demo: four fictional projects, a budget of 10, and the optimal selection](docs/images/demo.png)](https://dietricheubank.github.io/demos/investment-optimizer/)
+
+**[Try the live demo](https://dietricheubank.github.io/demos/investment-optimizer/)**. All example data is fictional.
+
+## Quick start
+
+Python 3.11 or newer. No third-party packages.
 
 ```bash
+git clone https://github.com/dietricheubank/it-investment-optimizer.git
 cd it-investment-optimizer
-python app.py
+python cli.py examples/sample_portfolio.json
 python -m unittest discover -s tests -v
 ```
 
-## Design / scope
-
-This standalone public project includes a Python implementation, a JSON command-line runner, synthetic examples, and automated checks in GitHub Actions.
-
-An exact exponential search is intentional for <=20 projects; it is not appropriate for large portfolios. Values are arbitrary utility points, not guaranteed ROI.
-
-## JSON scenario runner
-
-```bash
-python cli.py examples/sample_portfolio.json
+```text
+$ python cli.py examples/sample_portfolio.json
+{
+  "selected": ["A", "C"],
+  "total_value": 19,
+  "total_cost": 10,
+  "budget": 10
+}
 ```
 
-The scenario contains a numeric budget and project records with unique codes, nonnegative integer costs and value points, and optional dependencies. The solver enumerates valid combinations and maximizes total value, breaking ties by lower cost. For more than 20 projects, use a dedicated optimizer rather than exhaustive enumeration. These are **illustrative utility points**, not guaranteed ROI or a validated financial model.
+The scenario file holds a budget and a list of projects, each with a unique code, a whole-number cost and value, and optional dependencies.
 
-**Development:** `python -m unittest discover -s tests -v`. CI runs the suite on each push and pull request.
+## What it answers
 
-## Portfolio sensitivity analysis
+- **Which projects to fund:** every combination that fits the budget and honours dependencies, maximizing total value and breaking ties by lower cost ([`app.py`](app.py)).
+- **What more money buys:** a budget frontier shows the best portfolio at each spending level ([`scenarios.py`](scenarios.py)).
+- **What each project is really worth:** how much total value drops if one project, and everything depending on it, is taken out ([scenario tests](tests/test_scenarios.py)).
 
-The [scenario analysis module](scenarios.py) produces a **budget frontier** over multiple spending levels and measures how much the optimal portfolio value changes if a project (and any projects depending on it) is excluded. See [scenario regression tests](tests/test_scenarios.py).
+The [decision workflow](docs/decision-workflow.md) shows where the calculation sits in a funding process. It supports a decision; it doesn't approve anything.
 
-This adds useful decision analysis, but does not model uncertainty, multi-period spending or real investment returns. Project values remain fictional utility points.
+## Limits
+
+- Exhaustive search is exact but exponential, so it's meant for up to 20 candidates. Use a proper solver for larger portfolios.
+- Values are relative utility points you assign, not ROI.
+- It doesn't model uncertainty, multi-year spending or staffing capacity.
+
+## How I built this
+
+The problem comes from years of running IT portfolio reviews. I set the rules and decide what goes in; I use AI assistants, including Claude, to draft code, tests and documentation. The test suite runs on every push and pull request.
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE)
