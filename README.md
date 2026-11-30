@@ -2,6 +2,8 @@
 
 Exact budget-constrained project selection with dependencies using exhaustive search for small candidate sets.
 
+**[Try the live demo](https://dietricheubank.github.io/demos/investment-optimizer/)** · All example data is fictional.
+
 ## Run
 
 Requires Python 3.11+ and no third-party dependencies.
@@ -18,10 +20,6 @@ This standalone public project includes a Python implementation, a JSON command-
 
 An exact exponential search is intentional for <=20 projects; it is not appropriate for large portfolios. Values are arbitrary utility points, not guaranteed ROI.
 
-## License
-
-[MIT](LICENSE).
-
 ## JSON scenario runner
 
 ```bash
@@ -34,6 +32,10 @@ The scenario contains a numeric budget and project records with unique codes, no
 
 ## Portfolio sensitivity analysis
 
-The new [scenario analysis module](scenarios.py) produces a **budget frontier** over multiple spending levels and measures how much the optimal portfolio value changes if a project (and any projects depending on it) is excluded. See [scenario regression tests](tests/test_scenarios.py).
+The [scenario analysis module](scenarios.py) produces a **budget frontier** over multiple spending levels and measures how much the optimal portfolio value changes if a project (and any projects depending on it) is excluded. See [scenario regression tests](tests/test_scenarios.py).
 
 This adds useful decision analysis, but does not model uncertainty, multi-period spending or real investment returns. Project values remain fictional utility points.
+
+## License
+
+[MIT](LICENSE).
